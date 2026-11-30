@@ -325,7 +325,7 @@ The control removed the add-on's extender with `app()->forgetExtenders()` on the
 | Detail view of the unattributed submission | 200 | 404 |
 | `GET /cp/forms/{form}/export/json` | `en`, `es`, `none`, `blank` | `en` |
 
-The unattributed and empty-site submissions are hidden because the user does not cover every site the form is assigned to (#40, #130); spike 4 left the export unrequested, and on this driver it is scoped too. `multisite-forms:attribute {form} en` was then run on the same rows: the dry run listed `none` and `blank` and changed nothing, the real run wrote `"_site":"en"` into both rows' `data` and left `en` and `es` as they were, and a second run attributed 0 (#140).
+The unattributed and empty-site submissions are hidden because the user does not cover every site the form is assigned to (#40, #130); spike 4 did not request the export, and on this driver it is scoped too. `multisite-forms:attribute {form} en` was then run on the same rows: the dry run listed `none` and `blank` and changed nothing, the real run wrote `"_site":"en"` into both rows' `data` and left `en` and `es` as they were, and a second run attributed 0 (#140).
 
 Not covered: volume. MySQL and PostgreSQL are spike 9. Measured on Windows 11 with `statamic/cms` v6.35.1, Laravel 13.35.0 and PHP 8.4.20; macOS is not yet measured.
 

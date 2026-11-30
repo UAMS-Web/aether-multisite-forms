@@ -31,7 +31,7 @@ it('names the aether package and maps the aether namespace to src', function ():
     /** @var array{name: string, autoload: array{'psr-4': array<string, string>}} $manifest */
     $manifest = json_decode((string) $contents, true, flags: JSON_THROW_ON_ERROR);
 
-    // Expect the renamed package, the new PSR-4 prefix, and a provider that autoloads from it
+    // Expect the renamed package, the new PSR-4 prefix, and a provider the autoloader finds under it
     expect($manifest['name'])->toBe('uams-web/aether-multisite-forms')
         ->and($manifest['autoload']['psr-4'])->toBe(['UAMSWeb\\Aether\\Forms\\Multisite\\' => 'src/'])
         ->and(class_exists(ServiceProvider::class))->toBeTrue()

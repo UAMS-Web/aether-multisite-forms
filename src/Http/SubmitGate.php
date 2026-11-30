@@ -65,7 +65,7 @@ final class SubmitGate
             }
         }
 
-        // Warn when no group took the gate, so submits stay ungated
+        // Warn when no group took the gate, so submits stay open
         if (! $attached) {
             Log::warning('Multisite Forms could not gate form submits by site: statamic.routes.middleware names no middleware group, so forms accept submits from every site.');
         }

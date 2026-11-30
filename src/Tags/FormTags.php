@@ -31,7 +31,7 @@ use UAMSWeb\Aether\Forms\Multisite\Sites\RequestSite;
  * `form:fields` is not gated: core's reads only the fields `form:create` hands
  * it, so it renders nothing once `form:create` is gated.
  *
- * Each tag returns whatever core's returns, which is wider than core's docblocks
+ * Each tag returns whatever core's returns, which is wider than core's doc comments
  * say (`create` returns an array when there is no parser to render its content,
  * as through `Statamic::tag()`), hence `mixed`. For an unassigned form `create`
  * returns an empty string, or an empty array when there is no parser (#89),
@@ -243,7 +243,7 @@ class FormTags extends Tags
      */
     private function gated(): bool
     {
-        // Leave a missing, unnamed or assigned form ungated
+        // Leave a missing, unnamed or assigned form without a gate
         $handle = $this->namedHandle();
         if ($handle === null || ! $this->baseForm($handle) instanceof Form || $this->resolved($handle) instanceof SiteForm) {
             return false;

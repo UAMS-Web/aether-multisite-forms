@@ -37,7 +37,7 @@ composer require uams-web/aether-multisite-forms:@dev
 
 A path repository installs by symlink where the filesystem allows it, so an edit in the checkout is live in the host with no further step. Measured on Windows 11, Composer 2.10.2: `vendor/uams-web/aether-multisite-forms` is a symlink to the checkout. Where a symlink cannot be created Composer copies instead, and a change then needs `composer reinstall uams-web/aether-multisite-forms`.
 
-To run the host against a worktree slot rather than the primary checkout, repoint that symlink and set it back afterwards. In PowerShell, from the host root, with the slot's absolute path in place of `<slot-path>`:
+To run the host against a worktree slot rather than the primary checkout, point that symlink at the slot and set it back afterwards. In PowerShell, from the host root, with the slot's absolute path in place of `<slot-path>`:
 
 ```powershell
 $link = 'vendor\uams-web\aether-multisite-forms'

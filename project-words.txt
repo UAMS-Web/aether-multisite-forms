@@ -10,22 +10,48 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# `cweagans` and `shivammathur` are the GitHub owners of `cweagans/composer-patches` and `shivammathur/setup-php`,
+# `mitydigital` and `sitemapamic` are the vendor and package of `mitydigital/sitemapamic`, `pestphp` is the owner of the
+# Pest packages, `paratest` and `vitest` are test runners, `PCRE` is the regular-expression library, `pipefail` is a shell
+# option, `Stache` and `fieldtype` are Statamic terms, `Testbench` is Orchestra Testbench, `hitl` is a label on this
+# repository's tickets, and `uamswp` starts the names of sibling repositories (names that cannot be reworded).
+# `datestamp`, `fieldsets` and `formset` are Statamic names (an order key, the plural of its fieldset, and a form tag parameter),
+# and `uniqid` is the PHP function the host-bound tests and the guard scripts name.
 ampcode
 cntrl
+cweagans
+datestamp
+fieldsets
+fieldtype
+fieldtypes
+formset
 frontmatter
+hitl
 Larastan
 laravel
 Livewire
+mitydigital
 multisite
 Packagist
+paratest
 PCOV
+pcre
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+pipefail
+shivammathur
+sitemapamic
 sprintf
+Stache
 Statamic
 strtolower
+Testbench
 UAMS
+uamswp
+uniqid
+vitest
 wcag
 worktrees
