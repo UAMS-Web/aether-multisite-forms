@@ -14,7 +14,35 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        {
+            // Spanish sample copy: the tests and documentation configure a second site whose form title, subject and
+            // confirmation are in Spanish, so the quoted strings are not English words.
+            "filename": ["tests/**", "docs/**"],
+            "words": ["Consulta", "consulta", "Contacto", "contacto", "Español", "gracias", "Sitio", "sitio"]
+        },
+        {
+            // Names a test cannot reword: Laravel's `Renderable` contract, `Assertable` response helper, `assertDontSee()`
+            // assertion and `mailables`, the `Statamic::availableVites()` method and its `$vites` result, the `/cpanel`
+            // path the route-prefix test uses as a near miss for `/cp`, and the test helpers and classes named
+            // `formsConfigurer` and `UnscopableSubmissionQuery` (the spelling carries into their comments).
+            "filename": ["tests/**"],
+            "words": ["Assertable", "Configurer", "configurer", "Dont", "mailables", "Renderable", "renderable", "Unscopable", "vites", "Vites", "cpanel"]
+        },
+        {
+            // PHP's parser token names (`T_NULLSAFE_OBJECT_OPERATOR`, `T_ENCAPSED_AND_WHITESPACE` and the
+            // ampersand-not-followed-by-var-or-vararg token), which the guard scripts match by name, and the
+            // `scanForAssertNarrowings()` function name, whose spelling carries into the comments about it.
+            "filename": ["scripts/**"],
+            "words": ["ENCAPSED", "NULLSAFE", "VARARG", "narrowings", "Narrowings"]
+        },
+        {
+            // `Lede` is the section name the shared issue-writing skill gives the opening paragraph, and the two
+            // issue templates quote it in their comments.
+            "filename": [".github/ISSUE_TEMPLATE/**"],
+            "words": ["Lede"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
@@ -38,5 +66,7 @@
         "composer.lock",
         "project-words.txt"
     ],
-    "ignoreRegExpList": []
+    // A percent-encoded slash (`%2F`) in a request path glues onto the word after it ("Fforms"), and the
+    // Laravel encrypted-payload prefix in a hidden-field example is base64 (`eyJpdiI6...`).
+    "ignoreRegExpList": ["/%[0-9A-Fa-f]{2}/g", "/eyJ[A-Za-z0-9+\/=]+/g"]
 }

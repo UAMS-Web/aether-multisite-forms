@@ -56,7 +56,7 @@ use UAMSWeb\Aether\Forms\Multisite\Forms\Assignment;
  * Deleting a form deletes its submissions through the same builder, so between
  * core's `FormDeleting` and `FormDeleted` events the request reads unscoped; a
  * form deleted from the Control Panel otherwise left behind the submissions its
- * deleter could not see, and they came back with a new form of the same handle.
+ * deleting user could not see, and they came back with a new form of the same handle.
  */
 final class SubmissionScope
 {

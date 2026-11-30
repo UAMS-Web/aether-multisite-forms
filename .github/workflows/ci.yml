@@ -98,6 +98,27 @@ jobs:
       - run: npm ci
       - run: npm run test:scripts
 
+  # cspell over the prose and comments (scripts/spell.mjs); it fails when it checks too few files.
+  spell:
+    name: Spell check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # `@statamic/cms` is a `file:` link into `vendor/statamic/cms`, so `npm ci` needs Composer's
+      # install first.
+      - uses: ./.github/actions/setup
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Pin npm to the engines floor
+        run: npm install -g npm@^11.10.0
+
+      - run: npm ci
+      - run: npm run spell
+
   built-assets:
     name: Built assets (resources/dist matches source)
     runs-on: ubuntu-latest
@@ -189,6 +210,7 @@ jobs:
       - checks
       - decision-log
       - scripts
+      - spell
       - built-assets
       - parallel-safe
       - compatibility
