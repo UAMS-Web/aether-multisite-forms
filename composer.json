@@ -86,10 +86,12 @@
     "scripts": {
         "post-install-cmd": [
             "@php -r \"is_file('scripts/setup-git-hooks.php') && require 'scripts/setup-git-hooks.php';\"",
+            "Composer\\Config::disableProcessTimeout",
             "@php .claude/skills/upstream-patch-lifecycle/scripts/ensure-patches-applied.php"
         ],
         "post-update-cmd": [
             "@php -r \"is_file('scripts/setup-git-hooks.php') && require 'scripts/setup-git-hooks.php';\"",
+            "Composer\\Config::disableProcessTimeout",
             "@php .claude/skills/upstream-patch-lifecycle/scripts/ensure-patches-applied.php"
         ],
         "test": "pest --parallel --testsuite=Unit,Integration",
