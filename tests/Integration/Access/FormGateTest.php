@@ -9,6 +9,7 @@ use Statamic\Contracts\Forms\Form as FormContract;
 use Statamic\Facades\Form as FormFacade;
 use Statamic\Forms\Form;
 use UAMSWeb\Aether\Forms\Multisite\Access\FormGate;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 
 /**
  * Control Panel users are denied the forms of sites they cannot access, and
@@ -183,7 +184,9 @@ it('treats deleting a form and editing its fields as changing it', function (str
         ->and(gateAllows('es configurer', $ability, 'everywhere'))->toBeFalse()
         ->and(gateAllows('both configurer', $ability, 'shared'))->toBeTrue()
         ->and(gateAllows('both configurer', $ability, 'everywhere'))->toBeTrue();
-})->with(['delete', 'configure form fields']);
+})->with(fn (): array => FormsVersion::usesConnections()
+    ? ['delete', 'editFields', 'editConnections', 'generateFakeSubmissions']
+    : ['delete', 'configure form fields']);
 
 it('applies the site rule to a submission through its form', function (): void {
     // Make a submission to an en-only form and to an en and es form

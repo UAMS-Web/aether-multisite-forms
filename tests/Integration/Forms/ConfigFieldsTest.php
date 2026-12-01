@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
+use Inertia\Inertia;
 use Statamic\Facades\Form as FormFacade;
 use Statamic\Facades\YAML;
 use Statamic\Fields\Blueprint;
@@ -17,6 +18,7 @@ use Statamic\Tags\Loader;
 use UAMSWeb\Aether\Forms\Multisite\Forms\Assignment;
 use UAMSWeb\Aether\Forms\Multisite\Forms\ConfigFields;
 use UAMSWeb\Aether\Forms\Multisite\Forms\FormResolver;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Forms\Overrides;
 
 /**
@@ -230,7 +232,7 @@ it('saves the selected sites to the form file and shows them on the screen again
 
     // Read the values the screen shows
     /** @var array{sites?: mixed} $values */
-    $values = screenProps($this->get(settingsUrl('contact'))->assertOk())['values'];
+    $values = screenProps($this->get(settingsUrl('contact'))->assertOk())[FormsVersion::usesConnections() ? 'initialValues' : 'values'];
 
     // Expect the screen to show the sites again
     expect($values['sites'] ?? null)->toBe($sites);
@@ -327,7 +329,7 @@ it('writes core keys exactly as core writes them, adding only the sites key', fu
         ->and($unassigned)->toBe([
             'title' => 'Contact',
             'honeypot' => 'trap',
-            'email' => [['to' => 'base@example.com', 'subject' => 'Base']],
+            ...(! FormsVersion::usesConnections() ? ['email' => [['to' => 'base@example.com', 'subject' => 'Base']]] : []),
             'store' => false,
         ]);
 });
@@ -368,7 +370,7 @@ it('saves override rows to the form file and shows them on the screen again (#76
 
     // Read the values the screen shows
     /** @var array<string, mixed> $values */
-    $values = screenProps($this->get(settingsUrl('contact'))->assertOk())['values'];
+    $values = screenProps($this->get(settingsUrl('contact'))->assertOk())[FormsVersion::usesConnections() ? 'initialValues' : 'values'];
 
     // Expect the screen to show the row again
     expect(data_get($values, Overrides::KEY.'.0.title'))->toBe('Contacto')
@@ -467,6 +469,23 @@ it('refuses a row with no site (#76)', function (): void {
 it('gives an override email the same columns as core gives a form email (#76)', function (?string $sender): void {
     // Configure the sender address
     config(['mail.from.address' => $sender]);
+
+    if (FormsVersion::usesConnections()) {
+        $url = cp_route('forms.connect.edit', ['contact', 'email']);
+        if (! is_string($url)) {
+            throw new RuntimeException('The email connection route did not resolve.');
+        }
+
+        $response = $this->get($url, ['X-Inertia' => 'true', 'X-Inertia-Version' => Inertia::getVersion()])->assertOk();
+        $fields = $response->json('props.component.props.blueprint.tabs.0.sections.0.fields');
+        if (! is_array($fields) || $fields === []) {
+            throw new RuntimeException('The email connector did not publish its fields.');
+        }
+
+        expect(array_column(ConfigFields::emailFields(), 'handle'))->toBe(array_column($fields, 'handle'));
+
+        return;
+    }
 
     // Read the email columns the screen's way: core builds them in a protected method
     $blueprint = new ReflectionMethod(FormsController::class, 'editFormBlueprint')

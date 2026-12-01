@@ -22,6 +22,8 @@ Early development: releases are 0.x pre-releases, published on [Packagist](https
 - Statamic Pro, which Statamic requires for more than one site: without it, a multisite install stops with `Statamic Pro is required to use multiple sites.` The add-on itself needs no license.
 - Submissions in Statamic's flat files, or in a database through `statamic/eloquent-driver`. The database driver is verified on SQLite, MySQL 9.7.2 and PostgreSQL 18.0; MariaDB is not verified yet.
 
+On Statamic 6.44 and newer, editing shared form fields or connections in the Control Panel requires access to every site the form serves. Site overrides still apply only to email, and existing email rows keep their meaning. Submissions with no recorded site are not treated as belonging to the default site by the add-on's access rules or Site filter.
+
 ## Installation
 
 Require the package in the host application:

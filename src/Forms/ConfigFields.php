@@ -91,15 +91,15 @@ final class ConfigFields
     }
 
     /**
-     * The columns of an email config, as core's form settings screen defines them.
+     * The columns of a per-site email override.
      *
      * An overriding email replaces the form's list, so a row needs every column a
      * base email has, or a site would lose a template or a mailer the form uses.
-     * Core defines these inside `FormsController::editFormBlueprint()`, which an
-     * add-on cannot reuse, so they are mirrored here; a test compares them with
-     * core's on every run.
+     * Legacy core defines these in the form settings. Forms 2 moves them to
+     * the email connector; keep the override grid's existing text address
+     * format so that previously saved recipient lists remain editable.
      *
-     * @return list<array{handle: string, field: array<string, mixed>}> The email config columns, in core's order.
+     * @return list<array{handle: string, field: array<string, mixed>}> The email override columns.
      */
     public static function emailFields(): array
     {
@@ -131,7 +131,11 @@ final class ConfigFields
         $sender = config('mail.from.address');
         $sender = is_string($sender) ? $sender : '';
 
-        // List the columns in core's order
+        // Keep the existing text inputs for recipient lists, including legacy
+        // comma-separated values. The connector also accepts field: tokens.
+        $usesConnections = FormsVersion::usesConnections();
+
+        // Keep the override keys aligned with the email connection.
         return [
             ['handle' => 'to', 'field' => $text('Recipient(s)', 'form_configure_email_to_instructions', ['validate' => ['required']])],
             ['handle' => 'cc', 'field' => $text('CC Recipient(s)', 'form_configure_email_cc_instructions')],
@@ -142,6 +146,11 @@ final class ConfigFields
             ]],
             ['handle' => 'reply_to', 'field' => $text('Reply To', 'form_configure_email_reply_to_instructions')],
             ['handle' => 'subject', 'field' => $text('Subject', 'form_configure_email_subject_instructions')],
+            ...($usesConnections ? [['handle' => 'body', 'field' => [
+                'type' => 'textarea',
+                'display' => __('Message'),
+                'instructions' => __('statamic::messages.form_configure_email_body_instructions'),
+            ]]] : []),
             ['handle' => 'html', 'field' => $template('HTML view', 'form_configure_email_html_instructions')],
             ['handle' => 'text', 'field' => $template('Text view', 'form_configure_email_text_instructions')],
             ['handle' => 'markdown', 'field' => $toggle('Markdown', 'form_configure_email_markdown_instructions')],

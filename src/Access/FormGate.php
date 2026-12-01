@@ -76,7 +76,11 @@ final class FormGate
         }
 
         // Deny a change to the form unless the user covers every one of its sites
-        $changing = $form === $arguments[0] && in_array($ability, self::CHANGING, true);
+        $changesForm = match ($ability) {
+            'editFields', 'editConnections', 'generateFakeSubmissions' => true,
+            default => in_array($ability, self::CHANGING, true),
+        };
+        $changing = $form === $arguments[0] && $changesForm;
         if ($changing && ! SiteAccess::canAccessAll($user, $sites === [] ? SiteAccess::allHandles() : $sites)) {
             return false;
         }
