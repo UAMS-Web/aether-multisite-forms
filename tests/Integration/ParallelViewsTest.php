@@ -28,7 +28,10 @@ test('the application in this run compiles views into the directory for its own 
     // Expect the Blade compiler to write there, whichever separator each path uses
     $normalize = static fn (mixed $path): string => str_replace('\\', '/', is_string($path) ? $path : '');
     $compiled = $normalize(app('blade.compiler')->getCompiledPath('x'));
+    $configured = $normalize(config('view.compiled'));
+    $directory = $normalize($expected);
 
-    expect($normalize(config('view.compiled')))->toBe($normalize($expected))
-        ->and(str_starts_with($compiled, $normalize($expected)))->toBeTrue();
+    // Testbench's parallel plugin adds a subdirectory per test below the worker's directory
+    expect($configured === $directory || str_starts_with($configured, $directory.'/'))->toBeTrue()
+        ->and(str_starts_with($compiled, $configured))->toBeTrue();
 });
