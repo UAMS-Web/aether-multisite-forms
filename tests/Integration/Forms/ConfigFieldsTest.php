@@ -482,7 +482,7 @@ it('gives an override email the same columns as core gives a form email (#76)', 
             throw new RuntimeException('The email connector did not publish its fields.');
         }
 
-        expect(array_column(ConfigFields::emailFields(), 'handle'))->toBe(array_column($fields, 'handle'));
+        expect(array_column(ConfigFields::emailFields(FormsVersion::usesConnections()), 'handle'))->toBe(array_column($fields, 'handle'));
 
         return;
     }
@@ -501,7 +501,7 @@ it('gives an override email the same columns as core gives a form email (#76)', 
     }
 
     // Expect our email columns to match core's
-    expect(ConfigFields::emailFields())->toEqual($email->config()['fields'] ?? null);
+    expect(ConfigFields::emailFields(FormsVersion::usesConnections()))->toEqual($email->config()['fields'] ?? null);
 })->with([
     'a sender address' => ['hello@example.com'],
     'no sender address' => [null],
@@ -542,7 +542,7 @@ it('configures the override grid and its columns for the screen (#76)', function
     $emailColumns = $columns['email']['fields'] ?? [];
 
     // Expect them to match the override email columns
-    expect(array_column($emailColumns, 'handle'))->toBe(array_column(ConfigFields::emailFields(), 'handle'));
+    expect(array_column($emailColumns, 'handle'))->toBe(array_column(ConfigFields::emailFields(FormsVersion::usesConnections()), 'handle'));
 
     // Read the store column's options
     /** @var list<array{value: string, label: string}>|array<string, string> $options */
@@ -553,4 +553,16 @@ it('configures the override grid and its columns for the screen (#76)', function
         ->toContain('"Store"')
         ->toContain('"false"')
         ->toContain("Don't store");
+});
+
+it('publishes the complete message field only on the Forms 2 configuration', function (): void {
+    $legacy = array_column(ConfigFields::emailFields(false), 'field', 'handle');
+    $modern = array_column(ConfigFields::emailFields(true), 'field', 'handle');
+
+    expect($legacy)->not->toHaveKey('body')
+        ->and($modern['body'] ?? null)->toBe([
+            'type' => 'textarea',
+            'display' => __('Message'),
+            'instructions' => __('statamic::messages.form_configure_email_body_instructions'),
+        ]);
 });

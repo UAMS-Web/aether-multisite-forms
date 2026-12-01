@@ -99,9 +99,10 @@ final class ConfigFields
      * the email connector; keep the override grid's existing text address
      * format so that previously saved recipient lists remain editable.
      *
+     * @param  ?bool  $usesConnections  Whether the form settings support an email message body, or null to detect core.
      * @return list<array{handle: string, field: array<string, mixed>}> The email override columns.
      */
-    public static function emailFields(): array
+    public static function emailFields(?bool $usesConnections = null): array
     {
         // Build the text, template and toggle field shapes core's columns use
         $text = fn (string $display, string $message, array $extra = []): array => [
@@ -133,7 +134,7 @@ final class ConfigFields
 
         // Keep the existing text inputs for recipient lists, including legacy
         // comma-separated values. The connector also accepts field: tokens.
-        $usesConnections = FormsVersion::usesConnections();
+        $usesConnections ??= FormsVersion::usesConnections();
 
         // Keep the override keys aligned with the email connection.
         return [

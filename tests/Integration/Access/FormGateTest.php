@@ -272,3 +272,10 @@ it('opens the settings screen to a user with every site the form reaches', funct
     // Expect the settings screen of the shared form opened
     $this->get(gateUrl('forms.edit', 'shared'))->assertOk();
 });
+
+it('requires coverage of every assigned site for a Forms 2 change regardless of core version', function (string $ability): void {
+    $form = gateForm('shared');
+
+    expect(FormGate::decide(gateUser('es configurer'), $ability, [$form]))->toBeFalse()
+        ->and(FormGate::decide(gateUser('both configurer'), $ability, [$form]))->toBeNull();
+})->with(['editFields', 'editConnections', 'generateFakeSubmissions']);

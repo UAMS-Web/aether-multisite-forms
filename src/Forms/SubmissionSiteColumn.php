@@ -12,7 +12,7 @@ final class SubmissionSiteColumn
     /** Query the stored value, not Forms 2's site() fallback to the default site. */
     public static function for(Builder|EloquentQueryBuilder $query): string
     {
-        return $query instanceof EloquentQueryBuilder || ! FormsVersion::usesConnections()
+        return $query instanceof EloquentQueryBuilder
             ? RecordSubmitSite::KEY
             : 'data->'.RecordSubmitSite::KEY;
     }
