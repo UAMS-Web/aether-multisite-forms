@@ -109,7 +109,7 @@ final class AttributeSubmissions extends Command
 
             // Report and log the change
             $this->line('Attributed '.$id);
-            Log::info('Multisite Forms attributed a submission to a site.', [
+            Log::info('Aether Multisite Forms attributed a submission to a site.', [
                 'form' => $formHandle,
                 'submission' => $id,
                 'site' => $siteHandle,

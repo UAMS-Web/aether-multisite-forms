@@ -62,7 +62,7 @@ final class ResolveSubmittedForm
         if (! $form instanceof Form) {
             // Core binds the form before this runs, so an unbound value means the
             // gate ran too early; core's controller handles the request as before.
-            Log::warning('Multisite Forms did not gate a form submit by site: the form was not bound when the gate ran.', [
+            Log::warning('Aether Multisite Forms did not gate a form submit by site: the form was not bound when the gate ran.', [
                 'form' => $route->originalParameter('form'),
             ]);
 

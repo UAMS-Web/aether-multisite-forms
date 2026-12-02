@@ -1,4 +1,4 @@
-# Multisite Forms for Statamic
+# Aether Multisite Forms for Statamic
 
 A Statamic add-on that makes forms per-site in a multisite install: site assignment, per-site overrides, and site-separated submissions.
 

@@ -114,7 +114,7 @@ final class RequestSite
         try {
             $handle = Crypt::decryptString($value);
         } catch (DecryptException) {
-            Log::warning('Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.');
+            Log::warning('Aether Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.');
 
             return null;
         }

@@ -7,7 +7,7 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [A form submit answers 404](#a-form-submit-answers-404)
 - [A submit site signature fails](#a-submit-site-signature-fails)
 - [The not_assigned setting must be "empty" or "404"](#the-not_assigned-setting-must-be-empty-or-404)
-- [Multisite Forms could not gate form submits by site](#multisite-forms-could-not-gate-form-submits-by-site)
+- [Aether Multisite Forms could not gate form submits by site](#aether-multisite-forms-could-not-gate-form-submits-by-site)
 - [Saving a form's Sites is refused](#saving-a-forms-sites-is-refused)
 - [Saving a form's Site overrides is refused](#saving-a-forms-site-overrides-is-refused)
 - [An editor cannot see some submissions](#an-editor-cannot-see-some-submissions)
@@ -23,7 +23,7 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 The page renders, without the form, and the log holds:
 
 ```text
-local.WARNING: Multisite Forms rendered nothing for a form not assigned to the page's site. {"form":"contact","site":"es"}
+local.WARNING: Aether Multisite Forms rendered nothing for a form not assigned to the page's site. {"form":"contact","site":"es"}
 ```
 
 **Cause:** the form is assigned to other sites only.
@@ -49,7 +49,7 @@ A submit from one site answers 404 while the same form submits from another. The
 The log holds:
 
 ```text
-local.WARNING: Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.
+local.WARNING: Aether Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.
 ```
 
 The submit still goes through, recorded under the site its referrer names, or the default site when there is none.
@@ -72,10 +72,10 @@ A page with a form not assigned to its site then fails with the same message.
 
 **Fix:** set it to `'empty'` or `'404'`, or give the `env()` call a default: `env('MSF_NOT_ASSIGNED', 'empty')`.
 
-## Multisite Forms could not gate form submits by site
+## Aether Multisite Forms could not gate form submits by site
 
 ```text
-local.WARNING: Multisite Forms could not gate form submits by site: statamic.routes.middleware names no middleware group, so forms accept submits from every site.
+local.WARNING: Aether Multisite Forms could not gate form submits by site: statamic.routes.middleware names no middleware group, so forms accept submits from every site.
 ```
 
 **Cause:** `middleware` in `config/statamic/routes.php` names no middleware group, such as an empty list. The add-on attaches its submit check to the groups named there, so with none, a submit from a site the form is not assigned to is not refused.

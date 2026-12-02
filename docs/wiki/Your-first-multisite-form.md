@@ -42,7 +42,7 @@ Visit the page again:
 - On the Spanish site, the page renders without the form, and the log records why:
 
 ```text
-local.WARNING: Multisite Forms rendered nothing for a form not assigned to the page's site. {"form":"contact","site":"es"}
+local.WARNING: Aether Multisite Forms rendered nothing for a form not assigned to the page's site. {"form":"contact","site":"es"}
 ```
 
 **Note:** to answer with the site's 404 page instead, set `not_assigned` to `404`; see [Configuration](Configuration.md).

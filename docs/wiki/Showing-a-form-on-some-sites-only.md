@@ -23,7 +23,7 @@ To show the form on every site again, clear the **Sites** field.
 On a site the form is not assigned to, the `{{ form }}` tags render nothing, and the rest of the page renders as usual. The log names the form and the site once per request:
 
 ```text
-local.WARNING: Multisite Forms rendered nothing for a form not assigned to the page's site. {"form":"contact","site":"es"}
+local.WARNING: Aether Multisite Forms rendered nothing for a form not assigned to the page's site. {"form":"contact","site":"es"}
 ```
 
 That suits a form placed in a shared layout or partial, which renders on every site while only some of them use it.

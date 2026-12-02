@@ -27,7 +27,7 @@ use UAMSWeb\Aether\Forms\Multisite\Http\Middleware\AuthorizeFormBlueprint;
 use UAMSWeb\Aether\Forms\Multisite\Http\SubmitGate;
 
 /**
- * Service provider for the Multisite Forms add-on.
+ * Service provider for the Aether Multisite Forms add-on.
  *
  * The host application discovers it through `extra.laravel.providers` in
  * `composer.json`. It registers the Control Panel build, the Sites section of
