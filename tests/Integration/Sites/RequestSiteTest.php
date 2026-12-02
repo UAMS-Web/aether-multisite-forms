@@ -69,7 +69,7 @@ it('rejects a site field whose signature fails, warns, and lets the referrer dec
 
     // Expect the referrer's site, and one warning
     expect((new RequestSite)->forSubmission()->handle())->toBe('es')
-        ->and($warnings)->toBe(['warning: Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.']);
+        ->and($warnings)->toBe(['warning: Aether Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.']);
 })->with([
     'a bare handle' => ['en'],
     'a tampered signature' => [fn (): string => strrev(RequestSite::sign('en'))],

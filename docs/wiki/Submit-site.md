@@ -45,7 +45,7 @@ A request is treated as follows:
 The warning reads:
 
 ```text
-local.WARNING: Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.
+local.WARNING: Aether Multisite Forms rejected a submit site whose signature failed; the referrer decides the site.
 ```
 
 A page cached before an application key change keeps the old value, which then fails to decrypt until the page is cached again.

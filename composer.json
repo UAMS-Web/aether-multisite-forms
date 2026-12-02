@@ -35,7 +35,7 @@
     },
     "extra": {
         "statamic": {
-            "name": "Multisite Forms",
+            "name": "Aether Multisite Forms",
             "description": "Make Statamic forms per-site in a multisite install."
         },
         "laravel": {

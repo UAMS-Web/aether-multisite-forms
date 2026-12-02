@@ -380,7 +380,7 @@ it('names each submission it changes, and logs each with its id', function (): v
     $command->run();
 
     // Build the info line expected for each submission
-    $expected = array_map(static fn (string $id): array => ['Multisite Forms attributed a submission to a site.', [
+    $expected = array_map(static fn (string $id): array => ['Aether Multisite Forms attributed a submission to a site.', [
         'form' => 'shared',
         'submission' => $id,
         'site' => 'es',

@@ -58,7 +58,7 @@ php artisan package:discover                      # lists uams-web/aether-multis
 php artisan tinker --execute='echo \Statamic\Facades\Addon::all()->map->package()->implode(",");'
 ```
 
-The Control Panel page `/cp/addons` was requested in process as a temporary super user against this host: HTTP 200, and the page data lists one add-on, `Multisite Forms`, with the version of the checked-out branch. A browser run of the same page has not been done.
+The Control Panel page `/cp/addons` was requested in process as a temporary super user against this host: HTTP 200, and the page data lists one add-on, `Aether Multisite Forms`, with the version of the checked-out branch. A browser run of the same page has not been done.
 
 ## Control Panel assets
 
