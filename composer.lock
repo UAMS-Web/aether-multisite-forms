@@ -10797,7 +10797,8 @@
                 "issues": "https://github.com/orchestral/pest-plugin-testbench/issues",
                 "source": "https://github.com/orchestral/pest-plugin-testbench/tree/v5.1.0"
             },
-            "time": "2026-11-28T09:26:29+00:00"
+            "time": "2026-11-28T09:26:29+00:00",
+            "published-time": "2026-12-01T05:55:15+00:00"
         },
         {
             "name": "orchestra/sidekick",
@@ -11412,7 +11413,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-07-29T18:19:36+00:00"
+            "time": "2026-07-29T18:19:36+00:00",
+            "published-time": "2026-07-29T18:21:59+00:00"
         },
         {
             "name": "pestphp/pest-plugin-mutate",
