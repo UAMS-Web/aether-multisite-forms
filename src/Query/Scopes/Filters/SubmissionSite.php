@@ -14,7 +14,7 @@ use Statamic\Query\Scopes\Filter;
 use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\Forms\Multisite\Access\SiteAccess;
 use UAMSWeb\Aether\Forms\Multisite\Forms\Assignment;
-use UAMSWeb\Aether\Forms\Multisite\Forms\RecordSubmitSite;
+use UAMSWeb\Aether\Forms\Multisite\Forms\SubmissionSiteColumn;
 
 use function Statamic\trans as __;
 
@@ -93,7 +93,7 @@ final class SubmissionSite extends Filter
         // Narrow to the chosen site's submissions, when a site is chosen
         $site = self::chosen($values);
         if ($site !== null) {
-            $query->where(RecordSubmitSite::KEY, $site);
+            $query->where(SubmissionSiteColumn::for($query), $site);
         }
     }
 

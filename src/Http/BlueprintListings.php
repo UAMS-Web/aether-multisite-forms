@@ -10,8 +10,10 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Inertia\Response as InertiaResponse;
+use ReflectionMethod;
 use Statamic\Http\Controllers\CP\Fields\BlueprintController;
 use UAMSWeb\Aether\Forms\Multisite\Access\RefusedFormEditors;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 
 /**
  * Keeps forms the user may not open out of the blueprints index and the
@@ -67,8 +69,12 @@ final class BlueprintListings
         // Check whether this is the blueprints index or the command palette
         if ($name === self::INDEX && $response instanceof InertiaResponse) {
             // Replace the index's forms with those the user may open
+            if (FormsVersion::usesConnections()) {
+                return;
+            }
+
             /** @var array<array-key, mixed> $forms core's `forms()` returns a list, untyped */
-            $forms = app(BlueprintController::class)->forms();
+            $forms = new ReflectionMethod(BlueprintController::class, 'forms')->invoke(app(BlueprintController::class));
             $response->with(self::FORMS, self::kept($forms, 'edit_url'));
         } elseif ($name === self::PALETTE && $response instanceof Collection) {
             // Filter the palette's items, then refill the collection in place

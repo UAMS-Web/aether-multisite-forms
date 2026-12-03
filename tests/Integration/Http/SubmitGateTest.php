@@ -405,15 +405,17 @@ it('passes a request with no route through', function (): void {
 });
 
 it('passes the submit route through, with a warning, when its form was never bound', function (): void {
+    submittableForm(['en']);
+
     // Collect warnings and the context of the last log message
-    $warnings = loggedWarnings();
-    $context = null;
-    Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$context): void {
-        $context = $event->context;
+    $warnings = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$warnings): void {
+        if ($event->level === 'warning' && str_contains($event->message, 'the form was not bound')) {
+            $warnings[] = $event->context;
+        }
     });
 
-    // Save a form and build a submit request whose form stays a handle
-    submittableForm(['en']);
+    // Build a submit request whose form stays a handle
     $request = Request::create('http://localhost/!/forms/contact', 'POST', server: ['HTTP_REFERER' => 'http://localhost/es/']);
     $route = new Route('POST', '!/forms/{form}', fn (): string => '');
     $route->name(ResolveSubmittedForm::ROUTE)->bind($request);
@@ -426,9 +428,7 @@ it('passes the submit route through, with a warning, when its form was never bou
     // Expect it passed through untouched, with one warning naming the form
     expect($response->getContent())->toBe('ok')
         ->and($route->parameter('form'))->toBe('contact')
-        ->and($warnings)->toHaveCount(1)
-        ->and($warnings[0] ?? '')->toContain('the form was not bound')
-        ->and($context)->toBe(['form' => 'contact']);
+        ->and($warnings)->toBe([['form' => 'contact']]);
 });
 
 it('passes any other route through without touching its form parameter', function (): void {

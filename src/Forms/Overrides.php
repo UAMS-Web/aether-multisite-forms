@@ -96,6 +96,8 @@ final class Overrides
         // Replace the email list when the row sets one
         $email = $row['email'] ?? null;
         if (is_array($email) && $email !== []) {
+            // Core maps email() to connections.email on Forms 2 while preserving
+            // the other connection types; on older versions it sets email directly.
             $view->email($email);
         }
 

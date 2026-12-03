@@ -13,6 +13,7 @@ use Statamic\Forms\SendEmails;
 use Statamic\Sites\Site;
 use Statamic\Stache\Stores\Store;
 use UAMSWeb\Aether\Forms\Multisite\Forms\EmailRecordedSite;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Sites\RequestSite;
 use UAMSWeb\Aether\Forms\Multisite\Tests\TestCase;
 
@@ -202,8 +203,38 @@ it('is on the bus, after the pipes already set', function (): void {
 
     // Expect the application's own bus to carry the pipe already
     $applied = new ReflectionProperty(Dispatcher::class, 'pipes')->getValue(app(Illuminate\Contracts\Bus\Dispatcher::class));
-    expect($applied)->toContain(EmailRecordedSite::class);
+    if (FormsVersion::usesConnections()) {
+        expect($applied)->not->toContain(EmailRecordedSite::class);
+    } else {
+        expect($applied)->toContain(EmailRecordedSite::class);
+    }
 });
 
 /** A host's email job: a different class from core's, built the same way. */
 final class HostEmailJob extends SendEmail {}
+
+it('sends only the selected site override recipients through the submit route', function (array $addresses): void {
+    $form = Statamic\Facades\Form::find('mailed');
+    if (! $form instanceof Form) {
+        throw new RuntimeException('The mail test form did not load.');
+    }
+
+    $form->set('site_overrides', [
+        ['site' => 'en', 'email' => [['to' => 'other@example.com']]],
+        ['site' => 'es', 'email' => [['to' => $addresses[0], 'subject' => 'Spanish override']]],
+    ]);
+    $form->save();
+
+    postMailed($this, null, [RequestSite::FIELD => RequestSite::sign('es')]);
+
+    Mail::assertSent(Email::class, function (Email $email): bool {
+        // Mail::fake captures the object before Laravel builds the message.
+        $email->build();
+
+        return $email->hasTo('es@example.com') && ! $email->hasTo('info@example.com') && ! $email->hasTo('other@example.com');
+    });
+    expect(emailedSites())->toBe(['es']);
+})->with(fn (): array => FormsVersion::usesConnections() ? [
+    'legacy text recipients' => [['es@example.com']],
+    'connector recipient list' => [[['es@example.com']]],
+] : ['legacy text recipients' => [['es@example.com']]]);

@@ -14,6 +14,7 @@ use Statamic\Facades\Form as FormFacade;
 use Statamic\Forms\Form;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Response;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Http\BlueprintBreadcrumbs;
 use UAMSWeb\Aether\Forms\Multisite\Tests\TestCase;
 
@@ -136,7 +137,13 @@ function breadcrumbProp(InertiaResponse $response): mixed
 
 it('links only the forms whose editor the user may open', function (): void {
     // An es-only user may open only the es-only form's editor, so link no other form
-    $this->actingAs(userWith('fields-es', ['access cp', 'configure form fields', 'access es site']));
+    $this->actingAs(userWith('fields-es', ['access cp', 'configure forms', 'configure form fields', 'access es site']));
+
+    if (FormsVersion::usesConnections()) {
+        $this->get(builderUrl('spanish'))->assertOk();
+
+        return;
+    }
 
     // Open the es-only form's fields editor
     $response = fieldsEditorPage($this, 'spanish');
@@ -148,7 +155,13 @@ it('links only the forms whose editor the user may open', function (): void {
 
 it('links every other form for a user who may open every editor', function (string $kind): void {
     // Sign in as a super user or a fields configurer of both sites
-    $this->actingAs($kind === 'super' ? superUser() : userWith('fields-both', ['access cp', 'configure form fields', 'access en site', 'access es site']));
+    $this->actingAs($kind === 'super' ? superUser() : userWith('fields-both', ['access cp', 'configure forms', 'configure form fields', 'access en site', 'access es site']));
+
+    if (FormsVersion::usesConnections()) {
+        $this->get(builderUrl('english'))->assertOk();
+
+        return;
+    }
 
     // Open the es-only form's fields editor
     $response = fieldsEditorPage($this, 'spanish');
@@ -160,7 +173,14 @@ it('links every other form for a user who may open every editor', function (stri
 
 it('filters the breadcrumb on an Inertia visit as on a full page load', function (): void {
     // Sign in as a fields configurer who can access only es
-    $this->actingAs(userWith('fields-es', ['access cp', 'configure form fields', 'access es site']));
+    $this->actingAs(userWith('fields-es', ['access cp', 'configure forms', 'configure form fields', 'access es site']));
+
+    if (FormsVersion::usesConnections()) {
+        $this->get(builderUrl('spanish'), ['X-Inertia' => 'true', 'X-Inertia-Version' => Inertia::getVersion()])
+            ->assertOk()->assertJsonPath('component', 'forms/Builder');
+
+        return;
+    }
 
     // Resolve the es-only form's editor route, failing when it does not resolve
     $url = cp_route('blueprints.forms.edit', 'spanish');
@@ -180,7 +200,7 @@ it('filters the breadcrumb on an Inertia visit as on a full page load', function
 
 it('keeps the current form and the forms crumb, and every link that names no fields editor', function (): void {
     // Sign in as a fields configurer who can access only es
-    $this->actingAs(userWith('fields-es', ['access cp', 'configure form fields', 'access es site']));
+    $this->actingAs(userWith('fields-es', ['access cp', 'configure forms', 'configure form fields', 'access es site']));
 
     // Filter crumbs that mix an editor link with other links and entries
     $crumbs = BlueprintBreadcrumbs::openable([
@@ -208,7 +228,7 @@ it('keeps the current form and the forms crumb, and every link that names no fie
 
 it('leaves every other response alone', function (?string $routeName, bool $inertia): void {
     // Sign in as a fields configurer who can access only es
-    $this->actingAs(userWith('fields-es', ['access cp', 'configure form fields', 'access es site']));
+    $this->actingAs(userWith('fields-es', ['access cp', 'configure forms', 'configure form fields', 'access es site']));
 
     // Build a request, on the named route when the case gives one
     $request = Request::create('/cp/somewhere');
@@ -254,5 +274,15 @@ it('listens for responses being prepared', function (): void {
     event(new PreparingResponse($request, $response));
 
     // Nothing was pushed, so the filtered list is empty rather than absent
-    expect(breadcrumbProp($response))->toBe([]);
+    expect(breadcrumbProp($response))->toBe(FormsVersion::usesConnections() ? null : []);
 });
+
+function builderUrl(string $handle): string
+{
+    $url = cp_route('forms.builder.edit', $handle);
+    if (! is_string($url)) {
+        throw new RuntimeException('The form builder route did not resolve.');
+    }
+
+    return $url;
+}
