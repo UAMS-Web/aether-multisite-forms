@@ -1,5 +1,5 @@
 {
-    "_hash": "4ba17b87ce4ed7f285ddd6927cda330075fef386652ecb80a8aa1e55eeeca540",
+    "_hash": "5241c9c6addce1cad539295ff192a596c5d9bcbb3d767ed853490c386b25f000",
     "patches": {
         "pestphp/pest-plugin-mutate": [
             {
@@ -147,18 +147,6 @@
                 "description": "Answer url_stat for an existing but unreadable file as the plain file handler does, so a mutant child does not treat it as missing (temporary; see UAMS-Web/patches-pest-plugin-mutate)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-url-stat-unreadable.patch",
                 "sha256": "c1b7d142cfe2f37d78e898021e22bb60d499ab825fd15be09c968c1b0866186a",
-                "depth": 1,
-                "extra": {
-                    "provenance": "patches-file:patches.json"
-                }
-            }
-        ],
-        "orchestra/testbench-core": [
-            {
-                "package": "orchestra/testbench-core",
-                "description": "Give each parallel test worker its own service manifest (temporary; see UAMS-Web/patches-orchestra-testbench-core#1)",
-                "url": "vendor/uams-web/patches-orchestra-testbench-core/patches/testbench-parallel-services-manifest.patch",
-                "sha256": "8ebdb49bf31fa48b5a9e0b815d2133ab5d7a8155f1b22df340cf8207cef9c6f1",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
