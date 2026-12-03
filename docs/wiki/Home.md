@@ -1,4 +1,4 @@
-Written against v0.8.2.
+Written against v0.9.0.
 
 Aether Multisite Forms makes Statamic forms per-site in a multisite install. A form can be shown on some sites only, give each site its own title, email and storage choice, and keep each site's submissions apart in the Control Panel.
 

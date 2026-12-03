@@ -1,4 +1,4 @@
-Written against v0.8.2.
+Written against v0.9.0.
 
 A form submit is made for one site. That site decides whether the submit is accepted, which site is recorded on the submission, which site's overrides apply, and which site the email is sent for. This page says how the site is named and where its limits are.
 

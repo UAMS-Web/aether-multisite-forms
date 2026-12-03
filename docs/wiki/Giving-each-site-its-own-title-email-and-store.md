@@ -1,4 +1,4 @@
-Written against v0.8.2.
+Written against v0.9.0.
 
 A form shared by several sites can have a different title, email and storage choice on each. Add a row for each site that differs; a site without a row uses the form's own settings.
 
