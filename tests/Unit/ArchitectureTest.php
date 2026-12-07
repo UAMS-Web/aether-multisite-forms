@@ -13,7 +13,7 @@ use UAMSWeb\Aether\Forms\Multisite\ServiceProvider;
  *
  * @command  vendor/bin/pest tests/Unit/ArchitectureTest.php
  */
-arch('the add-on uses no class from the host site\'s App namespace')
+arch('the add-on uses no class from the host App namespace')
     ->expect('UAMSWeb\Aether\Forms\Multisite')
     ->not->toUse('App');
 
