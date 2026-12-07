@@ -33,10 +33,11 @@ it('registers the Control Panel build with Statamic under the package name', fun
     // Expect exactly one, with both entries and a build directory derived from its name
     expect($ours)->toHaveCount(1);
 
-    $name = (string) array_key_first($ours);
-
-    expect($ours[$name]['input'])->toBe(['resources/js/cp.js', 'resources/css/cp.css'])
-        ->and($ours[$name]['buildDirectory'])->toBe('vendor/'.$name.'/build');
+    // Check the one build that was found
+    foreach ($ours as $name => $vite) {
+        expect($vite['input'])->toBe(['resources/js/cp.js', 'resources/css/cp.css'])
+            ->and($vite['buildDirectory'])->toBe('vendor/'.$name.'/build');
+    }
 });
 
 it('publishes the built Control Panel assets from a directory that exists', function (): void {
