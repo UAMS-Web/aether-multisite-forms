@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 A front end built on Statamic's REST API or GraphQL can ask for the forms of one site rather than every form. Pass the site's handle as the `site` filter on the form listing; the result is the forms assigned to that site, together with the forms that have no sites.
 
 ## Expose forms

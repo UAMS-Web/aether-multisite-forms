@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 An editor who looks after one site should see that site's forms and submissions, and not the others'. The add-on adds no permissions for this: it reads the site access the editor's role already grants.
 
 ## Create a role for the site

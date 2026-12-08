@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 A form with no sites shows on every site. To show it on some sites only, assign it to those sites; the others then render the page without it.
 
 ## Assign the form

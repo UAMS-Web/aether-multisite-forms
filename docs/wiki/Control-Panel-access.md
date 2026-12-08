@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 Access to forms in the Control Panel follows the site access a user already has, through core's `access {site} site` permissions; there are no new permission keys.
 
 ## Forms
