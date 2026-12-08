@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 The add-on has one setting, `not_assigned`. Publish the config file to change it:
 
 ```sh

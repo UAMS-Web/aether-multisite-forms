@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 `form:assigned` answers whether a form renders on the page's site, so a template can hide what surrounds it, such as a heading or an introduction.
 
 | Form | Result |

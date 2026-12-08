@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [A form does not show on one site](#a-form-does-not-show-on-one-site)

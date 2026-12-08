@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 Where Statamic's REST API or GraphQL exposes forms, their form listings take an optional `site` filter, which lists only the forms assigned to that site, together with the forms that have no sites.
 
 | Surface | Parameter | Example |

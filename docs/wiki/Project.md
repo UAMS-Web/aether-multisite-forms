@@ -1,5 +1,3 @@
-Written against v0.9.0.
-
 Where to report a problem, how releases work, and where the development notes live.
 
 ## Report a problem or ask for a feature
