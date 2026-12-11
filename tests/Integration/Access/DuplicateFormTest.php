@@ -7,11 +7,13 @@ use Illuminate\Testing\TestResponse;
 use Statamic\Actions\DuplicateForm as CoreDuplicateForm;
 use Statamic\Auth\File\User as UserObject;
 use Statamic\Facades\Action;
+use Statamic\Facades\Blueprint;
 use Statamic\Facades\Form as FormFacade;
 use Statamic\Fields\BlueprintRepository;
 use Statamic\Forms\Form;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Forms\Multisite\Actions\DuplicateForm;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Tests\TestCase;
 
 /**
@@ -51,6 +53,13 @@ beforeEach(function (): void {
         $form->email([['to' => "{$handle}@example.com"]]);
         $form->set('sites', $sites);
         $form->save();
+
+        $blueprint = Blueprint::make($handle);
+        $blueprint->setNamespace('forms');
+        $blueprint->setContents(['fields' => [
+            ['handle' => 'msf_probe', 'field' => ['type' => 'text']],
+        ]]);
+        $blueprint->save();
     }
 });
 
@@ -192,11 +201,14 @@ test('a form the user can view is duplicated with its sites', function (string $
     // Expect the duplicate accepted
     duplicate($this, $source)->assertOk();
 
-    // Expect the copy to keep the source's sites, email and blueprint
+    // Expect the copy to keep the source's sites, email and fields
     $copy = storedCopy();
     expect($copy->get('sites'))->toBe(DUPLICATE_FORMS[$source])
         ->and($copy->email())->toBe([['to' => "{$source}@example.com"]])
-        ->and(File::exists($this->blueprintsDirectory.'/forms/copy.yaml'))->toBeTrue();
+        ->and(File::exists($this->blueprintsDirectory.'/forms/copy.yaml'))->toBe(! FormsVersion::usesConnections());
+
+    $blueprint = $copy->blueprint();
+    expect($blueprint instanceof Statamic\Fields\Blueprint && $blueprint->fields()->has('msf_probe'))->toBeTrue();
 })->with([
     'es user, es form' => ['es-configurer', 'es', 'spanish'],
     'es user, shared form' => ['es-configurer', 'es', 'shared'],

@@ -31,6 +31,7 @@ use Statamic\Forms\Form;
 use Statamic\Query\Builder;
 use Statamic\Query\EloquentQueryBuilder;
 use UAMSWeb\Aether\Forms\Multisite\Forms\Assignment;
+use UAMSWeb\Aether\Forms\Multisite\Forms\SubmissionSiteColumn;
 
 /**
  * Scopes Control Panel submission reads to the sites the user can access (#78).
@@ -257,8 +258,8 @@ final class SubmissionScope
         if ($plan->all) {
             // Keep the user's sites, and every unattributed submission
             $builder->where(static function (Builder|EloquentQueryBuilder $query) use ($sites): void {
-                $query->whereIn('_site', $sites);
-                $query->orWhereNull('_site');
+                $query->whereIn(SubmissionSiteColumn::for($query), $sites);
+                $query->orWhereNull(SubmissionSiteColumn::for($query));
             });
 
             return;
@@ -268,7 +269,7 @@ final class SubmissionScope
 
         // Keep the user's sites, and the unattributed submissions the plan allows
         $builder->where(static function (Builder|EloquentQueryBuilder $query) use ($sites, $unattributed): void {
-            $query->whereIn('_site', $sites);
+            $query->whereIn(SubmissionSiteColumn::for($query), $sites);
             $query->orWhereIn('id', $unattributed);
         });
     }
@@ -342,7 +343,7 @@ final class SubmissionScope
         try {
             // Read the ids of the covered forms' unattributed submissions
             $ids = self::idsOf($forms, static function (Builder|EloquentQueryBuilder $query): void {
-                $query->whereNull('_site');
+                $query->whereNull(SubmissionSiteColumn::for($query));
             });
 
             // Without this return, both reads below match no id and the result is the
@@ -359,7 +360,7 @@ final class SubmissionScope
             // narrows the read, so removing it is equivalent.
             // @pest-mutate-ignore: RemoveMethodCall
             $shared = self::idsOf($forms, static function (Builder|EloquentQueryBuilder $query) use ($ids): void {
-                $query->whereNotNull('_site');
+                $query->whereNotNull(SubmissionSiteColumn::for($query));
                 $query->whereIn('id', $ids);
             });
 

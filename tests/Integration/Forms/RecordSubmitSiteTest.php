@@ -12,8 +12,10 @@ use Statamic\Events\SubmissionCreated;
 use Statamic\Facades\Form as FormFacade;
 use Statamic\Facades\Stache;
 use Statamic\Forms\Form;
+use Statamic\Forms\SendEmail;
 use Statamic\Forms\SendEmails;
 use Statamic\Stache\Stores\Store;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Forms\RecordSubmitSite;
 use UAMSWeb\Aether\Forms\Multisite\Sites\RequestSite;
 use UAMSWeb\Aether\Forms\Multisite\Tests\TestCase;
@@ -133,13 +135,16 @@ it('records the signed site the form carried, whatever page the referrer names',
 it('records the site on the submission the email job receives, when submissions are not stored', function (): void {
     // Fake the bus and save a form that does not store submissions
     Bus::fake();
-    feedbackForm(store: false);
+    $form = feedbackForm(store: false);
+    $form->email([['to' => 'test@example.com']]);
+    $form->save();
 
     // Submit from a Spanish page
     postFeedback($this, 'http://localhost/es/contacto');
 
     // Expect the email job's submission to carry the Spanish site
-    Bus::assertDispatched(SendEmails::class, function (SendEmails $job): bool {
+    $job = FormsVersion::usesConnections() ? SendEmail::class : SendEmails::class;
+    Bus::assertDispatched($job, function (SendEmail|SendEmails $job): bool {
         $submission = new ReflectionProperty($job, 'submission')->getValue($job);
 
         return $submission instanceof Submission && $submission->get(RecordSubmitSite::KEY) === 'es';

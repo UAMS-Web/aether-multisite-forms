@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\File;
 use Statamic\Auth\File\User as UserObject;
 use Statamic\Facades\Form as FormFacade;
@@ -12,6 +13,7 @@ use Statamic\Fields\Blueprint;
 use Statamic\Fields\BlueprintRepository;
 use Statamic\Forms\Form;
 use Symfony\Component\HttpFoundation\Response;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Http\Middleware\AuthorizeFormBlueprint;
 
 /**
@@ -69,19 +71,19 @@ afterEach(function (): void {
  */
 function fieldsConfigurer(string $id, array $sites): UserObject
 {
-    return userWith($id, ['access cp', 'configure form fields', ...array_map(static fn (string $site): string => "access {$site} site", $sites)]);
+    return userWith($id, ['access cp', 'configure forms', 'configure form fields', ...array_map(static fn (string $site): string => "access {$site} site", $sites)]);
 }
 
 /**
  * The URL of a blueprint editor route for a form.
  *
  * @param  string  $route  The Control Panel route name, without its prefix.
- * @param  string  $handle  The form handle the route takes.
+ * @param  string|list<string>  $handle  The form handle the route takes.
  * @return string The resolved URL.
  *
  * @throws RuntimeException When the route does not resolve to a URL.
  */
-function blueprintUrl(string $route, string $handle): string
+function blueprintUrl(string $route, string|array $handle): string
 {
     // Resolve the route for the form
     $url = cp_route($route, $handle);
@@ -144,6 +146,15 @@ it('refuses the screen and the save to a user without every site of the form', f
     // Sign in as a fields configurer who can access only es
     $this->actingAs(fieldsConfigurer('es-fields', ['es']));
 
+    if (FormsVersion::usesConnections()) {
+        $this->getJson(blueprintUrl('forms.builder.edit', $handle))->assertForbidden();
+        $this->patchJson(blueprintUrl('forms.builder.update', $handle), formsTwoFieldsPayload())->assertForbidden();
+        $this->getJson(blueprintUrl('forms.connect.index', $handle))->assertForbidden();
+        $this->patchJson(blueprintUrl('forms.connect.update', [$handle, 'email']), [])->assertForbidden();
+
+        return;
+    }
+
     // Expect the editor screen and its save both refused
     $this->getJson(blueprintUrl('blueprints.forms.edit', $handle))->assertForbidden();
     $this->patchJson(blueprintUrl('blueprints.forms.update', $handle), blueprintPayload())->assertForbidden();
@@ -155,6 +166,16 @@ it('refuses the screen and the save to a user without every site of the form', f
 it('opens and saves the editor for a user with every site of the form', function (string $kind, string $handle): void {
     // Sign in as a super user or a fields configurer of the given sites
     $this->actingAs($kind === 'super' ? superUser() : fieldsConfigurer('fields-'.$kind, $kind === 'both' ? ['en', 'es'] : ['es']));
+
+    if (FormsVersion::usesConnections()) {
+        $this->get(blueprintUrl('forms.builder.edit', $handle))->assertOk();
+        $this->patchJson(blueprintUrl('forms.builder.update', $handle), formsTwoFieldsPayload())->assertSuccessful();
+        $this->get(blueprintUrl('forms.connect.index', $handle))->assertOk();
+
+        expect(hasProbeField($handle))->toBeTrue();
+
+        return;
+    }
 
     // Expect the editor screen opened and its save accepted
     $this->get(blueprintUrl('blueprints.forms.edit', $handle))->assertOk();
@@ -173,7 +194,7 @@ it('leaves a missing form to core', function (): void {
     $this->actingAs(fieldsConfigurer('es-fields', ['es']));
 
     // Expect core's not-found answer for a form that does not exist
-    $this->getJson(blueprintUrl('blueprints.forms.edit', 'missing'))->assertNotFound();
+    $this->getJson(blueprintUrl(FormsVersion::usesConnections() ? 'forms.builder.edit' : 'blueprints.forms.edit', 'missing'))->assertNotFound();
 });
 
 it('passes every other Control Panel route through, even one naming the form', function (): void {
@@ -221,5 +242,24 @@ it('passes a request with no route, or a handle naming no form, to the next midd
 })->with(['no route' => [null], 'a handle naming no form' => ['missing']]);
 
 it('is appended to the authenticated Control Panel group', function (): void {
-    expect(app('router')->getMiddlewareGroups()[AuthorizeFormBlueprint::GROUP] ?? [])->toContain(AuthorizeFormBlueprint::class);
+    $group = app(Router::class)->getMiddlewareGroups()[AuthorizeFormBlueprint::GROUP] ?? [];
+    $registered = is_array($group) && in_array(AuthorizeFormBlueprint::class, $group, true);
+    expect($registered)->toBe(! FormsVersion::usesConnections());
 });
+
+/** @return array<string, mixed> */
+function formsTwoFieldsPayload(): array
+{
+    return ['pages' => [[
+        '_id' => 'page01',
+        'sections' => [[
+            'fields' => [[
+                '_id' => 'field01',
+                'type' => 'inline',
+                'fieldtype' => 'short_answer',
+                'handle' => 'msf_probe',
+                'config' => ['display' => 'Probe', 'type' => 'short_answer'],
+            ]],
+        ]],
+    ]]];
+}

@@ -19,6 +19,7 @@ use Statamic\Query\EloquentQueryBuilder;
 use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\Forms\Multisite\Forms\Assignment;
 use UAMSWeb\Aether\Forms\Multisite\Forms\RecordSubmitSite;
+use UAMSWeb\Aether\Forms\Multisite\Forms\SubmissionSiteColumn;
 
 /**
  * Records a site on a form's unattributed submissions (#81).
@@ -178,8 +179,8 @@ final class AttributeSubmissions extends Command
 
         // Match a submission whose site is missing or empty
         $query->where(static function (Builder|EloquentQueryBuilder $query): void {
-            $query->whereNull(RecordSubmitSite::KEY);
-            $query->orWhere(RecordSubmitSite::KEY, '');
+            $query->whereNull(SubmissionSiteColumn::for($query));
+            $query->orWhere(SubmissionSiteColumn::for($query), '');
         });
 
         // Core's submissions and the Eloquent driver's both extend core's Submission class

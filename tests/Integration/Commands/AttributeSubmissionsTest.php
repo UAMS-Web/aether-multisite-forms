@@ -18,6 +18,7 @@ use Statamic\Facades\YAML;
 use Statamic\Forms\Form;
 use Statamic\Forms\Submission;
 use Statamic\Query\Builder;
+use Statamic\Query\EloquentQueryBuilder;
 use Statamic\Stache\Stores\Store;
 use UAMSWeb\Aether\Forms\Multisite\Commands\AttributeSubmissions;
 use UAMSWeb\Aether\Forms\Multisite\Forms\RecordSubmitSite;
@@ -292,7 +293,7 @@ it('asks the query for a missing site as well as an empty one', function (): voi
     // Core's flat-file builder compares a missing value as empty, so only a
     // builder that treats NULL apart from '' (the Eloquent driver's) tells the
     // two conditions apart; record what the command asks of the builder instead
-    $group = Mockery::mock(Builder::class);
+    $group = Mockery::mock(EloquentQueryBuilder::class);
     $group->shouldReceive('whereNull')->once()->with(RecordSubmitSite::KEY);
     $group->shouldReceive('orWhere')->once()->with(RecordSubmitSite::KEY, '');
 

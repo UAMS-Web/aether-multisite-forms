@@ -17,6 +17,7 @@ use Statamic\Facades\Form as FormFacade;
 use Statamic\Forms\Form;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Response;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Http\BlueprintListings;
 use UAMSWeb\Aether\Forms\Multisite\Tests\TestCase;
 
@@ -169,6 +170,13 @@ it('lists on the blueprints index only the forms whose editor the user may open'
     // Sign in as the user of the given kind
     $this->actingAs(blueprintsUser($kind));
 
+    if (FormsVersion::usesConnections()) {
+        $response = $this->get(listingUrl('blueprints.index'))->assertOk();
+        expect(data_get($response->viewData('page'), 'props'))->toBeArray()->not->toHaveKey(BlueprintListings::FORMS);
+
+        return;
+    }
+
     // Read the forms the blueprints index lists, and its HTML
     [$listed, $html] = indexedForms($this);
 
@@ -188,8 +196,8 @@ it('links from the command palette only the forms whose editor the user may open
     // Read the forms the command palette links, and its items
     [$linked, $items] = paletteForms($this);
 
-    // Expect only the openable forms linked, and the items still a list
-    expect($linked)->toBe($handles)
+    // Forms 2 no longer links the removed legacy editor.
+    expect($linked)->toBe(FormsVersion::usesConnections() ? [] : $handles)
         ->and(is_array($items) && array_is_list($items))->toBeTrue();
 })->with([
     'an es-only user' => ['es', ['spanish']],
@@ -315,6 +323,6 @@ it('filters a palette cached under another host', function (): void {
     // Keep the item links that point to a form fields editor
     $forms = array_values(array_filter(array_column(is_array($items) ? $items : [], 'url'), static fn (mixed $url): bool => is_string($url) && str_contains($url, '/blueprints/forms/')));
 
-    // Expect only the es-only form's cached link kept
-    expect($forms)->toBe(['https://first.test/cp/fields/blueprints/forms/spanish/edit']);
+    // The old links are only filtered by the listener installed on legacy core.
+    expect($forms)->toBe(FormsVersion::usesConnections() ? [] : ['https://first.test/cp/fields/blueprints/forms/spanish/edit']);
 });

@@ -39,6 +39,7 @@ use Statamic\Statamic;
 use Statamic\Tags\FluentTag;
 use UAMSWeb\Aether\Forms\Multisite\Access\SiteAccess;
 use UAMSWeb\Aether\Forms\Multisite\Access\SubmissionScope;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Tests\TestCase;
 
 /**
@@ -369,8 +370,10 @@ it('counts only readable submissions on the forms index', function (): void {
     /** @var array{props: array{forms: list<array{id: string, submissions: int}>}} $page */
     $page = $this->get(scopeUrl('forms.index'))->assertOk()->viewData('page');
 
-    // Expect each form's count to include only readable submissions
-    expect(array_column($page['props']['forms'], 'submissions', 'id'))->toEqual(['shared' => 1, 'spanish' => 2, 'everywhere' => 1]);
+    // Forms 2 also restricts the index count to the selected CP site. Unattributed
+    // submissions otherwise visible to the user do not count toward Spanish.
+    $spanish = FormsVersion::usesConnections() ? 1 : 2;
+    expect(array_column($page['props']['forms'], 'submissions', 'id'))->toEqual(['shared' => 1, 'spanish' => $spanish, 'everywhere' => 1]);
 });
 
 it('reads every submission outside the Control Panel, whoever is signed in', function (string $path): void {

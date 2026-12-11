@@ -18,6 +18,7 @@ use UAMSWeb\Aether\Forms\Multisite\Access\SubmissionScope;
 use UAMSWeb\Aether\Forms\Multisite\Api\FormsController;
 use UAMSWeb\Aether\Forms\Multisite\Forms\ConfigFields;
 use UAMSWeb\Aether\Forms\Multisite\Forms\EmailRecordedSite;
+use UAMSWeb\Aether\Forms\Multisite\Forms\FormsVersion;
 use UAMSWeb\Aether\Forms\Multisite\Forms\NotAssigned;
 use UAMSWeb\Aether\Forms\Multisite\Forms\RecordSubmitSite;
 use UAMSWeb\Aether\Forms\Multisite\GraphQL\FormsQuery;
@@ -80,10 +81,12 @@ class ServiceProvider extends AddonServiceProvider
         FormsController::register($this->app);
         FormsQuery::register($this->app);
 
-        // Guard the form fields editor and the places that link to it
-        AuthorizeFormBlueprint::register($this->app->make(Router::class));
-        BlueprintBreadcrumbs::register();
-        BlueprintListings::register();
+        // Only the legacy editor needs the blueprint guards. Forms 2 uses FormGate.
+        if (! FormsVersion::usesConnections()) {
+            AuthorizeFormBlueprint::register($this->app->make(Router::class));
+            BlueprintBreadcrumbs::register();
+            BlueprintListings::register();
+        }
 
         // Gate core's form submit route
         SubmitGate::register($this->app->make(Router::class), $this->app->make(Kernel::class));
@@ -92,8 +95,10 @@ class ServiceProvider extends AddonServiceProvider
         Event::listen(FormSubmitted::class, [RecordSubmitSite::class, 'submitted']);
         Event::listen(SubmissionCreating::class, [RecordSubmitSite::class, 'creating']);
 
-        // Send a submission's email for the site it was recorded under
-        EmailRecordedSite::register($this->app->make(Dispatcher::class));
+        // Forms 2's email connector already uses the recorded site.
+        if (! FormsVersion::usesConnections()) {
+            EmailRecordedSite::register($this->app->make(Dispatcher::class));
+        }
 
         // Assign a new form to its creator's sites
         Event::listen(FormCreating::class, CreatorSites::creating(...));
