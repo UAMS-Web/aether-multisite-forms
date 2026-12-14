@@ -575,7 +575,7 @@ The adversarial review of this change found an older gap in the id rule, reprodu
 
 **Decision.** The `checks` call passes `windows-jobs: pest`, so Pest runs on `ubuntu-latest` and `windows-latest`. `mutate-ignore` stays on Ubuntu alone, since it only reads source. Built in #368.
 
-**Why.** Both recorded parallel test faults (#88, #216) were on Windows, and the repository is public, so the cost is one more job's wall-clock time.
+**Why.** The parallel test faults recorded here (#88, #126, #216) were on Windows, and the repository is public, so the cost is one more job's wall-clock time.
 
 **Rejected.** Adding macOS as well: no macOS fault is recorded here and macOS runners are scarce. Staying on Ubuntu alone: it leaves the Windows faults uncaught. Changing the add-on template for every add-on at once: the choice here rests on this repository's record.
 
@@ -585,8 +585,8 @@ The adversarial review of this change found an older gap in the id rule, reprodu
 
 **Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as every repository of the owner does. No installed version moves.
 
-**Why.** The version in use is on the 6.43 or later line, so the older releases `^6.35` allowed were not tested.
+**Why.** The version in use is on the 6.43 or later line, and only the lowest-version job exercised the older releases `^6.35` allowed.
 
-**Rejected.** Keeping `^6.35`: it promises releases that nothing tests apart from the lowest-version job.
+**Rejected.** Keeping `^6.35`: it promises releases that no install in use runs.
 
 **Companion.** #369.

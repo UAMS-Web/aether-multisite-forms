@@ -4,9 +4,9 @@
 // `.github/`, and four code points outside the rule's class. The class itself, the decoding and the
 // scan come from the skill, so nothing about them is restated here.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { DIRECTORIES, FILES, sweepBuffer } from '../.claude/skills/writing-comments/scripts/check-no-emoji.mjs'
 import { buildPattern, DEFAULT_RULE_PATH, extractGlyphClass, parseCodePointClass, runControlArms } from '../.claude/skills/writing-comments/scripts/glyphs.mjs'
@@ -54,6 +54,7 @@ export function main({ root = process.cwd(), log = console.log, error = console.
     return findings.length === 0 ? 0 : 1
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Both sides resolved, so a checkout reached through a junction still runs the sweep.
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
     process.exitCode = main()
 }
