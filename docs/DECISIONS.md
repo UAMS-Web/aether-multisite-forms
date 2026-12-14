@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -570,3 +570,23 @@ The adversarial review of this change found an older gap in the id rule, reprodu
 **Rejected.** Keeping the copies: they drift, and each retirement would stay one pull request per repository. Moving to `extra.patches` in the package alone: this add-on is installed by other repositories, and the plugin would apply the patches inside their trees.
 
 **Companion.** `UAMS-Web/uams-claude-skills#548`, `#643`.
+
+## 2026-12-14: Pest runs on Ubuntu and Windows (#362)
+
+**Decision.** The `checks` call passes `windows-jobs: pest`, so Pest runs on `ubuntu-latest` and `windows-latest`. `mutate-ignore` stays on Ubuntu alone, since it only reads source. Built in #368.
+
+**Why.** The parallel test faults recorded here (#88, #126, #216) were on Windows, and the repository is public, so the cost is one more job's wall-clock time.
+
+**Rejected.** Adding macOS as well: no macOS fault is recorded here and macOS runners are scarce. Staying on Ubuntu alone: it leaves the Windows faults uncaught. Changing the add-on template for every add-on at once: the choice here rests on this repository's record.
+
+**Companion.** #362.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (#369)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as every repository of the owner does. No installed version moves.
+
+**Why.** The version in use is on the 6.43 or later line, and only the lowest-version job exercised the older releases `^6.35` allowed.
+
+**Rejected.** Keeping `^6.35`: it promises releases that no install in use runs.
+
+**Companion.** #369.

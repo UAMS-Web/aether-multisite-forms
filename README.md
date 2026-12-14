@@ -18,7 +18,7 @@ Early development: releases are 0.x pre-releases, published on [Packagist](https
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic (`statamic/cms`) 6.35 or later, in a multisite install
+- Statamic (`statamic/cms`) 6.43.2 or later, in a multisite install
 - Statamic Pro, which Statamic requires for more than one site: without it, a multisite install stops with `Statamic Pro is required to use multiple sites.` The add-on itself needs no license.
 - Submissions in Statamic's flat files, or in a database through `statamic/eloquent-driver`. The database driver is verified on SQLite, MySQL 9.7.2 and PostgreSQL 18.0; MariaDB is not verified yet.
 

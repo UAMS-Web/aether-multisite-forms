@@ -9,10 +9,11 @@ name: CI
 #
 # - The pinned reference: `uses:` names a tag, never a branch, so a change to the shared chain
 #   reaches this repository only when the tag here moves. Dependabot does not move it.
-# - Inputs: `linux-only: true` keeps every job on `ubuntu-latest`, as this workflow ran before the
-#   call. Since `v0.17.0` every job runs on `ubuntu-latest` unless the caller names more runners, so
-#   this input states the default; `linux-only: false` adds Windows and macOS legs to the jobs the
-#   chain classifies for all three platforms (`mutate-ignore`, `mutate`, `pest`), a separate decision.
+# - Inputs: `linux-only: true` keeps every job on `ubuntu-latest` except those `windows-jobs` names.
+#   `windows-jobs: pest` adds a `windows-latest` leg to Pest, where this add-on has had parallel test
+#   faults (#88, #216); `mutate-ignore` and `mutate` stay on Ubuntu and nothing runs on macOS (#362).
+#   `changed-tests-paths` lists the directories the `changed-tests` job compares against the base
+#   branch; both boot without a host application.
 #   `mutate-paths` is the path the `mutate` job selects changed PHP files from.
 # - What the `mutate` job mutates depends on the event. A pull request and a push to `main` mutate only
 #   the PHP files under `mutate-paths` that the commit adds, changes or renames; a commit that changes
@@ -59,6 +60,8 @@ jobs:
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
     with:
       linux-only: true
+      windows-jobs: pest
+      changed-tests-paths: tests/Unit tests/Integration
       mutate-paths: src
 
   # The chain checks the emoji sweep; it does not check the decision log.
@@ -74,7 +77,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   scripts:
     name: Guard-script tests (vitest)
@@ -97,6 +100,10 @@ jobs:
 
       - run: npm ci
       - run: npm run test:scripts
+
+      # What the chain's emoji job does not sweep: `.github/`, and four code points outside the
+      # rule's class.
+      - run: node scripts/check-no-emoji-extra.mjs
 
   # cspell over the prose and comments (scripts/spell.mjs); it fails when it checks too few files.
   spell:
