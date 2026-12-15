@@ -15,6 +15,7 @@ use Statamic\Auth\File\User as UserObject;
 use Statamic\Facades\CommandPalette;
 use Statamic\Facades\Form as FormFacade;
 use Statamic\Forms\Form;
+use Statamic\Http\Controllers\CP\Fields\BlueprintController;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Forms\Multisite\Http\BlueprintListings;
@@ -267,6 +268,26 @@ it('leaves every other response alone', function (?string $routeName, string $ki
     'an Inertia page on the palette route' => [BlueprintListings::PALETTE, 'inertia'],
     'a plain response on the palette route' => [BlueprintListings::PALETTE, 'plain'],
 ]);
+
+it('does not call a blueprints controller that has no forms() method', function (): void {
+    // Sign in as an es-only user and bind a controller as core 6.44 has it, with no forms()
+    $this->actingAs(blueprintsUser('es'));
+    app()->bind(BlueprintController::class, static fn (): object => new class {});
+
+    // Build a request on the blueprints index route
+    $request = Request::create('/cp/fields/blueprints');
+    $route = new Route('GET', 'cp/fields/blueprints', [])->name(BlueprintListings::INDEX);
+    $route->bind($request);
+
+    $request->setRouteResolver(static fn (): Route => $route);
+
+    // Prepare an Inertia response carrying a forms prop through the listener
+    $response = Inertia::render('blueprints/Index', [BlueprintListings::FORMS => 'as given']);
+    BlueprintListings::preparing(new PreparingResponse($request, $response));
+
+    // Expect no error, and the prop left as it was given
+    expect(listingsProp($response))->toBe('as given');
+});
 
 it('leaves a response alone whose request is not a Laravel request', function (): void {
     // Sign in as an es-only user and build a collection with an en-only link

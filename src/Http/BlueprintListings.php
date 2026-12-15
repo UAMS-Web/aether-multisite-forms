@@ -19,7 +19,8 @@ use UAMSWeb\Aether\Forms\Multisite\Access\RefusedFormEditors;
  *
  * Core's blueprints index lists every form's blueprint, with its title and a
  * link to its fields editor, in the page's `forms` prop
- * (`BlueprintController::forms()`), and the command palette lists every form's
+ * (`BlueprintController::forms()`, which `statamic/cms` 6.44 removed, so the
+ * index is left as core renders it where the method is absent), and the command palette lists every form's
  * blueprint by name with the same link (`Palette::buildFields()`). A user
  * allowed there would see the forms assigned to sites they cannot access.
  *
@@ -66,10 +67,11 @@ final class BlueprintListings
 
         // Check whether this is the blueprints index or the command palette
         if ($name === self::INDEX && $response instanceof InertiaResponse) {
-            // Replace the index's forms with those the user may open
-            /** @var array<array-key, mixed> $forms core's `forms()` returns a list, untyped */
-            $forms = app(BlueprintController::class)->forms();
-            $response->with(self::FORMS, self::kept($forms, 'edit_url'));
+            // Replace the index's forms with those the user may open, where core still lists them
+            $forms = self::listedForms(app(BlueprintController::class));
+            if ($forms !== null) {
+                $response->with(self::FORMS, self::kept($forms, 'edit_url'));
+            }
         } elseif ($name === self::PALETTE && $response instanceof Collection) {
             // Filter the palette's items, then refill the collection in place
             /** @var Collection<array-key, mixed> $response */
@@ -77,6 +79,22 @@ final class BlueprintListings
             $response->splice(0);
             $response->push(...$kept);
         }
+    }
+
+    /**
+     * The forms core's blueprints controller lists, or null where it has no
+     * `forms()` method (`statamic/cms` 6.44 removed it).
+     *
+     * @param  object  $controller  Core's blueprints controller.
+     * @return array<array-key, mixed>|null The listed forms, or null when core lists none.
+     */
+    private static function listedForms(object $controller): ?array
+    {
+        // Call the method only where this release of core has it
+        $forms = method_exists($controller, 'forms') ? $controller->forms() : null;
+
+        // Return the list, or null when core listed none
+        return is_array($forms) ? $forms : null;
     }
 
     /**
