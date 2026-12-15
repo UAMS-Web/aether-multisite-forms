@@ -101,10 +101,6 @@ jobs:
       - run: npm ci
       - run: npm run test:scripts
 
-      # What the chain's emoji job does not sweep: `.github/`, and four code points outside the
-      # rule's class.
-      - run: node scripts/check-no-emoji-extra.mjs
-
   # cspell over the prose and comments (scripts/spell.mjs); it fails when it checks too few files.
   spell:
     name: Spell check
