@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { main } from './check-no-emoji-extra.mjs'
+import { main, sweptPaths } from './check-no-emoji-extra.mjs'
 
 const roots = []
 
@@ -34,6 +34,11 @@ describe('the sweep of what the synced emoji check leaves out', () => {
 
         expect(status).toBe(1)
         expect(errors).toEqual(['  docs/page.md:1: U+2139'])
+    })
+
+    it('lists .github once whether or not the synced directories already name it', () => {
+        expect(sweptPaths(['.claude', 'docs'], ['README.md'])).toEqual(['.claude', 'docs', '.github', 'README.md'])
+        expect(sweptPaths(['.claude', 'docs', '.github'], ['README.md'])).toEqual(['.claude', 'docs', '.github', 'README.md'])
     })
 
     it('passes clean text', () => {

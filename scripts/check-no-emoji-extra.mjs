@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // What the synced emoji sweep (`.claude/skills/writing-comments/scripts/check-no-emoji.mjs`) leaves
-// out and this repository still enforces: the issue and pull-request templates and workflows under
-// `.github/`, and four code points outside the rule's class. The class itself, the decoding and the
-// scan come from the skill, so nothing about them is restated here.
+// out and this repository still enforces: four code points outside the rule's class, over the same
+// paths the synced sweep reads plus `.github/`, which earlier copies of it left out. The class
+// itself, the decoding and the scan come from the skill, so nothing about them is restated here.
 
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
@@ -13,7 +13,12 @@ import { buildPattern, DEFAULT_RULE_PATH, extractGlyphClass, parseCodePointClass
 
 export const EXTRA_CODE_POINTS = [0x2139, 0x203c, 0x2049, 0x3030]
 
-const SWEPT = [...DIRECTORIES, '.github', ...FILES]
+/** The paths to sweep: the synced lists plus `.github`, each once, so a copy that already lists it does not report a finding twice. */
+export function sweptPaths(directories, files) {
+    return [...new Set([...directories, '.github', ...files])]
+}
+
+const SWEPT = sweptPaths(DIRECTORIES, FILES)
 const SKIPPED = new Set(['.git', 'node_modules', 'vendor', 'worktrees'])
 
 function filesUnder(path) {
