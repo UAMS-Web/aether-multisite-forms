@@ -66,24 +66,48 @@ final class SubmissionScope
     /** The request attribute that holds the scope's plan for the request (#123). */
     public const string PLAN = 'multisite-forms.submission-scope';
 
-    // SubmissionScopeTest has a row per event that fails when its entry is removed,
-    // shown by hand (#123), but a constant is not an executable line, so the coverage
-    // driver links no test to these mutants and they are never run.
-    // @pest-mutate-ignore: RemoveArrayItem
     /** Events of the writes that can change a plan: submissions, forms, sites, access. */
     public const array CHANGES = [
+        // SubmissionScopeTest has a row per event that fails when its entry is removed,
+        // shown by hand (#123), but a constant is not an executable line, so the coverage
+        // driver links no test to this mutant and it is never run.
+        // @pest-mutate-ignore: RemoveArrayItem
         SubmissionSaved::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         SubmissionDeleted::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         FormSaved::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         FormDeleted::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         SiteCreated::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         SiteSaved::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         SiteDeleted::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         RoleSaved::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         RoleDeleted::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         UserSaved::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         UserDeleted::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         UserGroupSaved::class,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         UserGroupDeleted::class,
     ];
 
@@ -357,9 +381,9 @@ final class SubmissionScope
             // whatever its site (#123). Without the id condition the read returns every
             // attributed id of those forms, which drops the same ids; the condition only
             // narrows the read, so removing it is equivalent.
-            // @pest-mutate-ignore: RemoveMethodCall
             $shared = self::idsOf($forms, static function (Builder|EloquentQueryBuilder $query) use ($ids): void {
                 $query->whereNotNull('_site');
+                // @pest-mutate-ignore: RemoveMethodCall
                 $query->whereIn('id', $ids);
             });
 
