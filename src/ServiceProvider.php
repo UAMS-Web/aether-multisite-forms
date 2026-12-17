@@ -42,10 +42,18 @@ use UAMSWeb\Aether\Forms\Multisite\Http\SubmitGate;
  */
 class ServiceProvider extends AddonServiceProvider
 {
-    // tests/Unit/ViteBuildTest.php fails when any entry of $vite is removed, shown by
-    // hand for each one (#82), but a property default is not an executable line, so
-    // the coverage driver links no test to these mutants and they are never run.
-    // @pest-mutate-ignore: RemoveArrayItem
+    /** The entry points of the Vite build, relative to the add-on root. */
+    private const array VITE_INPUT = [
+        // tests/Unit/ViteBuildTest.php fails when this entry is removed, shown by hand
+        // (#82), but a constant is not an executable line, so the coverage driver links
+        // no test to this mutant and it is never run.
+        // @pest-mutate-ignore: RemoveArrayItem
+        'resources/js/cp.js',
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
+        'resources/css/cp.css',
+    ];
+
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
@@ -54,10 +62,11 @@ class ServiceProvider extends AddonServiceProvider
      * @var array{input: list<string>, publicDirectory: string}
      */
     protected $vite = [
-        'input' => [
-            'resources/js/cp.js',
-            'resources/css/cp.css',
-        ],
+        // As above for this entry, a property default being no executable line either.
+        // @pest-mutate-ignore: RemoveArrayItem
+        'input' => self::VITE_INPUT,
+        // As above for this entry.
+        // @pest-mutate-ignore: RemoveArrayItem
         'publicDirectory' => 'resources/dist',
     ];
 

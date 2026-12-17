@@ -29,13 +29,15 @@ final class AuthorizeFormBlueprint
     /** The Control Panel middleware group the middleware is appended to. */
     public const string GROUP = 'statamic.cp.authenticated';
 
-    // FormBlueprintGateTest fails when either name is removed, shown by hand (#116),
-    // but a constant is not an executable line, so the coverage driver links no test
-    // to these mutants and they are never run.
-    // @pest-mutate-ignore: RemoveArrayItem
     /** The names of the blueprint editor's routes for a form. */
     public const array ROUTES = [
+        // FormBlueprintGateTest fails when this name is removed, shown by hand (#116),
+        // but a constant is not an executable line, so the coverage driver links no test
+        // to this mutant and it is never run.
+        // @pest-mutate-ignore: RemoveArrayItem
         'statamic.cp.blueprints.forms.edit',
+        // As above for this name.
+        // @pest-mutate-ignore: RemoveArrayItem
         'statamic.cp.blueprints.forms.update',
     ];
 

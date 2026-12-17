@@ -30,12 +30,20 @@ use UAMSWeb\Aether\Forms\Multisite\Forms\Assignment;
  */
 final class FormGate
 {
-    // tests/Integration/Access/FormGateTest.php fails when any item is removed, shown
-    // by hand for each one (#77), but a constant is not an executable line, so the
-    // coverage driver links no test to these mutants and they are never run.
-    // @pest-mutate-ignore: RemoveArrayItem
     /** The abilities that change a form, and so need every one of its sites. */
-    public const array CHANGING = ['edit', 'delete', 'configure form fields'];
+    public const array CHANGING = [
+        // tests/Integration/Access/FormGateTest.php fails when this item is removed, shown
+        // by hand (#77), but a constant is not an executable line, so the coverage driver
+        // links no test to this mutant and it is never run.
+        // @pest-mutate-ignore: RemoveArrayItem
+        'edit',
+        // As above for this item.
+        // @pest-mutate-ignore: RemoveArrayItem
+        'delete',
+        // As above for this item.
+        // @pest-mutate-ignore: RemoveArrayItem
+        'configure form fields',
+    ];
 
     /**
      * Register the callback with the gate.
