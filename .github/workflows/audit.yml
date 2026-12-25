@@ -1,0 +1,31 @@
+name: Composer audit
+
+# Alert only. Runs `composer audit` each day against the default branch, so an advisory published
+# after a merge is noticed without waiting for the next pull request. A vulnerability fails the
+# run and GitHub's workflow-failure notification is the alert. It is not a required check and
+# `ci.yml` does not call it (UAMS-Web/aether-multisite-forms#402).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Locked packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      # Reads composer.lock, so it needs no install. Abandoned packages are not advisories.
+      - run: composer audit --locked --abandoned=ignore
