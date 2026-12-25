@@ -15,6 +15,9 @@ name: CI
 #   `changed-tests-paths` lists the directories the `changed-tests` job compares against the base
 #   branch; both boot without a host application.
 #   `mutate-paths` is the path the `mutate` job selects changed PHP files from.
+#   `compatibility-highest: true` adds the chain's `Compatibility highest statamic/cms` job, which
+#   raises `statamic/cms` and its dependencies to the newest versions `composer.json` allows and runs
+#   `composer stan` and `composer test` (#408).
 # - What the `mutate` job mutates depends on the event. A pull request and a push to `main` mutate only
 #   the PHP files under `mutate-paths` that the commit adds, changes or renames; a commit that changes
 #   none passes with nothing mutated. The full pass over everything `composer mutate` covers runs on the
@@ -63,6 +66,7 @@ jobs:
       windows-jobs: pest
       changed-tests-paths: tests/Unit tests/Integration
       mutate-paths: src
+      compatibility-highest: true
 
   # The chain checks the emoji sweep; it does not check the decision log.
   decision-log:
