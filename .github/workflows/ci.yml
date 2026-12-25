@@ -18,9 +18,9 @@ name: CI
 #   `compatibility-highest: true` adds the chain's `Compatibility highest statamic/cms` job, which
 #   raises `statamic/cms` and its dependencies to the newest versions `composer.json` allows and runs
 #   `composer stan` and `composer test` (#408).
-#   `compatibility-highest-advisory: true` keeps that job's result out of the chain result: a failing leg stays red on
-#   its own check and `Chain result` reports a warning, so `statamic/cms` can stay held at `6.43.x` while the job warns
-#   about the newest release (#408).
+#   `compatibility-highest-advisory: true` makes that job carry `continue-on-error`: a failing leg stays red in its log
+#   and a warning names it, but the job reads `success` to `Chain result` and to the `checks` call job that `CI` needs,
+#   so `statamic/cms` can stay held at `6.43.x` while the job warns about the newest release (#408).
 # - What the `mutate` job mutates depends on the event. A pull request and a push to `main` mutate only
 #   the PHP files under `mutate-paths` that the commit adds, changes or renames; a commit that changes
 #   none passes with nothing mutated. The full pass over everything `composer mutate` covers runs on the
@@ -63,7 +63,7 @@ permissions:
 jobs:
   # The shared chain.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.39.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.39.1
     with:
       linux-only: true
       windows-jobs: pest
